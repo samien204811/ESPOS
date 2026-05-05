@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>FlexOS | Web Desktop</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap"
+        rel="stylesheet">
+
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+
+<body>
+
+    <div id="boot-screen">
+        <div class="logo-area">
+            <i class="fa-brands fa-windows fa-3x "></i>
+            <h2 class="fade-in">FlexOS</h2>
+            <div class="loader-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+    </div>
+    <div id="analog-clock">
+        <div class="clock-face">
+            <div class="hand hour" id="hour-hand"></div>
+            <div class="hand minute" id="minute-hand"></div>
+            <div class="hand second" id="second-hand"></div>
+            <div class="center-dot"></div>
+        </div>
+    </div>
+    <div id="desktop">
+
+        <div id="window-area"></div>
+
+        <nav class="taskbar-container">
+            <div class="taskbar glass">
+                <div class="app-icon start-btn" onclick="toggleStartMenu()">
+                    <i class="fa-brands fa-microsoft"></i>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="app-icon" onclick="WindowManager.open('terminal', 'Terminal', 'fa-terminal')">
+                    <i class="fa-solid fa-terminal" style="color: #0b84e7;"></i>
+                    <div class="tooltip">Terminal</div>
+                </div>
+
+                <div class="app-icon" onclick="WindowManager.open('browser', 'Edge', 'fa-globe')">
+                    <i class="fa-brands fa-edge" style="color: #0078D7;"></i>
+                    <div class="tooltip">Browser</div>
+                </div>
+
+                <div class="app-icon" onclick="WindowManager.open('notepad', 'Notepad', 'fa-note-sticky')">
+                    <i class="fa-solid fa-note-sticky" style="color: #333;"></i>
+                    <div class="tooltip">Notepad</div>
+                </div>
+
+                <div class="app-icon" onclick="WindowManager.open('settings', 'Settings', 'fa-gear')">
+                    <i class="fa-solid fa-gear" style="color: #555;"></i>
+                    <div class="tooltip">Settings</div>
+                </div>
+            </div>
+
+            <div class="system-tray glass">
+                <div class="tray-icon wifi-icon" id="wifi-icon" onclick="showWifiInfo()">
+                    <i class="fa-solid fa-wifi"></i>
+
+                    <div id="wifi-popup" class="wifi-popup hidden"></div>
+                </div>
+                <div class="clock" id="system-clock">12:00 PM</div>
+            </div>
+        </nav>
+
+        <div id="start-menu" class="glass hidden">
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="Type here to search...">
+            </div>
+            <div class="pinned-apps">
+
+                <h5>Apps</h5>
+                <div class="grid">
+                    <div class="grid-item" onclick="WindowManager.open('terminal', 'Terminal' , 'fa-terminal' )"> <i
+                            class="fa-solid fa-terminal"></i> <span>Terminal</span> </div>
+                    <div class="grid-item" onclick="openApp('files', 'Files', 'fa-folder')"> <i
+                            class="fa-solid fa-folder"></i> <span>Files</span> </div>
+                    <div class="grid-item" onclick="openApp('network', 'Network', 'fa-wifi')"> <i
+                            class="fa-solid fa-wifi"></i> <span>Network</span> </div>
+                    <div class="grid-item" onclick="openApp('monitor', 'Monitor', 'fa-chart-line')"> <i
+                            class="fa-solid fa-chart-line"></i> <span>Monitor</span> </div>
+                </div>
+            </div>
+            <div class="user-profile">
+                <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                <span>FlexOS</span>
+                <i class="fa-solid fa-power-off power-btn"></i>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="index.js"></script>
+</body>
+
+</html>
