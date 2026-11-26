@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlexOS Settings</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #222;
+            background: #f5f6f8;
+        }
+
+        .settings {
+            display: flex;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: 190px;
+            padding: 18px 10px;
+            background: #eceef2;
+            border-right: 1px solid #ddd;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 {
+            font-size: 19px;
+            padding: 0 10px;
+            margin: 5px 0 20px;
+        }
+
+        .nav-item {
+            padding: 11px 12px;
+            margin: 4px 0;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .nav-item:hover {
+            background: #dfe3e9;
+        }
+
+        .nav-item.active {
+            background: #d9e6fa;
+            color: #1558a6;
+        }
+
+        .main {
+            flex: 1;
+            padding: 28px;
+            overflow-y: auto;
+        }
+
+        .main h1 {
+            font-size: 25px;
+            margin: 0 0 8px;
+        }
+
+        .description {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .setting-card {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            padding: 17px;
+            margin-bottom: 12px;
+        }
+
+        .setting-card h3 {
+            font-size: 14px;
+            margin: 0 0 6px;
+        }
+
+        .setting-card p {
+            font-size: 12px;
+            color: #777;
+            margin: 0;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        select,
+        input[type="text"] {
+            padding: 7px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: white;
+        }
+
+        input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 550px) {
+            .sidebar {
+                width: 135px;
+            }
+
+            .main {
+                padding: 18px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="settings">
+
+        <aside class="sidebar">
+            <h2>Settings</h2>
+
+            <div class="nav-item active" onclick="showSection('system', this)">System</div>
+            <div class="nav-item" onclick="showSection('display', this)">Display</div>
+            <div class="nav-item" onclick="showSection('network', this)">Network</div>
+            <div class="nav-item" onclick="showSection('personalization', this)">Personalization</div>
+            <div class="nav-item" onclick="showSection('about', this)">About</div>
+        </aside>
+
+        <main class="main">
+
+            <!-- SYSTEM -->
+            <section id="system" class="section active">
+                <h1>System</h1>
+                <p class="description">Manage basic FlexOS settings.</p>
+
+                <div class="setting-card">
+                    <div class="setting-row">
+                        <div>
+                            <h3>OLED Display</h3>
+                            <p>Enable or disable the external OLED display.</p>
+                        </div>
+                        <input type="checkbox" id="oled-toggle">
+                    </div>
+                </div>
+
+                <div class="setting-card">
+                    <h3>Device Name</h3>
+                    <p id="device-name">FlexOS</p>
+                </div>
+            </section>
+
+            <!-- DISPLAY -->
+            <section id="display" class="section">
+                <h1>Display</h1>
+                <p class="description">Customize your desktop appearance.</p>
+
+                <div class="setting-card">
+                    <div class="setting-row">
+                        <div>
+                            <h3>Theme</h3>
+                            <p>Choose your preferred appearance.</p>
+                        </div>
+
+                        <select id="theme-select">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NETWORK -->
+            <section id="network" class="section">
+                <h1>Network</h1>
+                <p class="description">Network connection information.</p>
+
+                <div class="setting-card">
+                    <h3>Wi-Fi Status</h3>
+                    <p id="wifi-status">Checking connection...</p>
+                </div>
+
+                <div class="setting-card">
+                    <h3>IP Address</h3>
+                    <p id="ip-address">Loading...</p>
+                </div>
+            </section>
+
+            <!-- PERSONALIZATION -->
+            <section id="personalization" class="section">
+                <h1>Personalization</h1>
+                <p class="description">Customize your FlexOS experience.</p>
+
+                <div class="setting-card">
+                    <div class="setting-row">
+                        <div>
+                            <h3>Desktop Animations</h3>
+                            <p>Enable or disable desktop animations.</p>
+                        </div>
+                        <input type="checkbox" id="animations-toggle" checked>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABOUT -->
+            <section id="about" class="section">
+                <h1>About</h1>
+                <p class="description">Information about your operating system.</p>
+
+                <div class="setting-card">
+                    <h3>FlexOS</h3>
+                    <p>Embedded Web Operating System</p>
+                    <p>Version 1.0</p>
+                    <p>Powered by ESP32 and MicroPython</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        function showSection(id, element) {
+            document.querySelectorAll(".section").forEach(section => {
+                section.classList.remove("active");
+            });
+
+            document.querySelectorAll(".nav-item").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            document.getElementById(id).classList.add("active");
+            element.classList.add("active");
+        }
+
+        // Local settings persistence
+        const themeSelect = document.getElementById("theme-select");
+
+        themeSelect.value = localStorage.getItem("flexos_theme") || "light";
+
+        themeSelect.addEventListener("change", () => {
+            localStorage.setItem("flexos_theme", themeSelect.value);
+        });
+
+        const animations = document.getElementById("animations-toggle");
+        animations.checked = localStorage.getItem("flexos_animations") !== "false";
+
+        animations.addEventListener("change", () => {
+            localStorage.setItem("flexos_animations", animations.checked);
+        });
+
+        // Retrieve device information from FlexOS
+        async function loadNetworkInfo() {
+            try {
+                const response = await fetch("/api/ping");
+                const data = await response.json();
+
+                document.getElementById("wifi-status").textContent =
+                    data.connected ? "Connected" : "Disconnected";
+
+                document.getElementById("ip-address").textContent =
+                    data.ip || "Unavailable";
+            } catch (error) {
+                document.getElementById("wifi-status").textContent =
+                    "Unable to retrieve status";
+            }
+        }
+
+        loadNetworkInfo();
+    </script>
+</body>
+
+</html>

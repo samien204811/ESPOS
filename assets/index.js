@@ -272,6 +272,13 @@ class WindowManager {
         </div>
     </div>
   `;
+    } else if (appId === "settings") {
+      content = `
+        <iframe
+            src="/assets/settings.html"
+            style="width:100%; height:100%; border:none; background:#f5f6f8;">
+        </iframe>
+    `;
     } else {
       content = `<div style="padding:20px;">Placeholder for ${title}</div>`;
     }
