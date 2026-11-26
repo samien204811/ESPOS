@@ -515,3 +515,24 @@ async function showWifiInfo() {
   }
 }
 
+async function toggleOLED() {
+  const btn = document.getElementById("oledBtn");
+  const status = document.getElementById("oledStatus");
+
+  btn.disabled = true;
+
+  try {
+    const response = await fetch("/api/oled");
+    const data = await response.json();
+
+    status.innerText = data.status;
+    btn.innerText = data.oled
+      ? "Turn OLED OFF"
+      : "Turn OLED ON";
+
+  } catch (error) {
+    status.innerText = "Connection error";
+  }
+
+  btn.disabled = false;
+}

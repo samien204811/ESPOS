@@ -11,6 +11,19 @@
     --border-radius: 12px;
 }
 
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
     padding: 0;
@@ -405,4 +418,200 @@ body {
 
 .hidden {
     display: none;
+}
+
+
+/* System Tray */
+.system-tray {
+    position: absolute;
+    right: 20px;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 9px 14px;
+    border-radius: 18px;
+
+    color: var(--text-color);
+    font-size: 13px;
+
+    background: rgba(25, 30, 45, 0.72);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* OLED Control */
+.oled-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.oled-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.oled-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+    background: rgba(90, 160, 255, 0.14);
+    color: #80c5ff;
+    font-size: 15px;
+}
+
+.oled-label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.oled-label span {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+.oled-label small {
+    font-size: 10px;
+    color: #a1a1aa;
+}
+
+/* OLED Button */
+#oledBtn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 8px 11px;
+    border-radius: 9px;
+
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.09);
+
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#oledBtn:hover {
+    background: rgba(255, 255, 255, 0.17);
+    transform: translateY(-1px);
+}
+
+/* Separator */
+.tray-divider {
+    width: 1px;
+    height: 34px;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* WiFi */
+.tray-icon {
+    width: 36px;
+    height: 36px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+    color: var(--text-color);
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.tray-icon:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Clock */
+.clock {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+}
+
+/* WiFi Popup */
+.wifi-popup {
+    position: absolute;
+    bottom: 55px;
+    right: 0;
+
+    min-width: 190px;
+    padding: 14px;
+
+    background: rgba(20, 25, 40, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 13px;
+
+    color: white;
+    font-size: 12px;
+
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Force white system tray content */
+.system-tray,
+.system-tray * {
+    color: #ffffff !important;
+}
+
+.system-tray i {
+    color: #ffffff !important;
+}
+
+/* OLED icon */
+.oled-icon {
+    color: #ffffff !important;
+}
+
+/* OLED status */
+.oled-label small {
+    color: rgba(255, 255, 255, 0.75) !important;
+}
+
+/* OLED button */
+#oledBtn {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+#oledBtn i {
+    color: #ffffff !important;
+}
+
+/* WiFi icon */
+.wifi-icon,
+.wifi-icon i {
+    color: #ffffff !important;
+}
+
+/* Clock */
+.clock {
+    color: #ffffff !important;
+}
+
+/* WiFi popup */
+.wifi-popup,
+.wifi-popup * {
+    color: #ffffff !important;
 }
