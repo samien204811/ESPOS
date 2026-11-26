@@ -256,9 +256,12 @@ class WindowManager {
             <iframe id="browser-iframe" src="/browser" style="width:100%; height:calc(100% - 41px); border:none; background:white;"></iframe>
         `;
     } else if (appId === "notepad") {
-      // ... (Keep existing notepad logic) ...
-      const savedText = localStorage.getItem("notepad_data") || "";
-      content = `<textarea id="notepad-area" style="width:100%; height:100%; background:transparent; border:none; outline:none; padding:10px; resize:none;">${savedText}</textarea>`;
+      content = `
+        <iframe
+            src="/assets/notepad.html"
+            style="width:100%; height:100%; border:none; background:white;">
+        </iframe>
+    `;
     } else if (appId === "terminal") {
       content = `
     <div class="terminal">

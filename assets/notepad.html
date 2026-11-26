@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlexOS Notepad</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #eef3f9;
+            color: #1b2230;
+        }
+
+        .notepad {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: #f7faff;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-bottom: 1px solid #dce5f2;
+            background: linear-gradient(180deg, #ffffff 0%, #eff5fc 100%);
+        }
+
+        .badge {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #0078d4;
+            box-shadow: 0 0 6px rgba(0, 120, 212, 0.45);
+        }
+
+        .title {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        .status-pill {
+            font-size: 11px;
+            font-weight: 600;
+            color: #0067c0;
+            background: #e3effc;
+            border: 1px solid #c7ddf7;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        button {
+            border: 1px solid #d5e0ee;
+            background: #ffffff;
+            color: #1b2230;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 500;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        button:hover {
+            background: #e8f1fc;
+            border-color: #9ec5f0;
+        }
+
+        button.danger {
+            color: #b42318;
+            border-color: #f3c5c2;
+            background: #fff8f7;
+        }
+
+        button.danger:hover {
+            background: #fdecec;
+            border-color: #eb9d98;
+        }
+
+        button.confirm-btn {
+            background: #c42b1c;
+            border-color: #c42b1c;
+            color: #ffffff;
+        }
+
+        button.confirm-btn:hover {
+            background: #a82215;
+            border-color: #a82215;
+        }
+
+        textarea {
+            flex: 1;
+            width: 100%;
+            padding: 16px 18px;
+            border: none;
+            outline: none;
+            resize: none;
+            font-family: "Cascadia Mono", Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.65;
+            background: #ffffff;
+            color: #1b2230;
+        }
+
+        textarea::placeholder {
+            color: #8b97ab;
+        }
+
+        .confirm-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 14px;
+            background: #fff4f3;
+            border-top: 1px solid #f5c2be;
+            border-bottom: 1px solid #f5c2be;
+            font-size: 12px;
+            color: #8a1c13;
+        }
+
+        .confirm-bar.active {
+            display: flex;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .statusbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 12px;
+            border-top: 1px solid #dce5f2;
+            background: #f1f6fc;
+            font-size: 11px;
+            color: #5a677d;
+        }
+
+        .stats {
+            display: flex;
+            gap: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="notepad">
+        <div class="toolbar">
+            <span class="badge"></span>
+            <div class="title">FlexOS Notepad</div>
+            <span id="save-status" class="status-pill">Saved</span>
+
+            <div class="spacer"></div>
+
+            <button onclick="saveNote()" title="Save note">Save</button>
+            <button onclick="copyNote()" title="Copy text">Copy</button>
+            <button class="danger" onclick="promptClear()" title="Clear note">Clear</button>
+        </div>
+
+        <div id="confirm-bar" class="confirm-bar">
+            <span>Clear all text from this note?</span>
+            <div class="confirm-actions">
+                <button class="confirm-btn" onclick="confirmClear()">Yes, clear</button>
+                <button onclick="cancelClear()">Cancel</button>
+            </div>
+        </div>
+
+        <textarea id="editor" placeholder="Type notes, commands, or scratchpad text..."></textarea>
+
+        <div class="statusbar">
+            <span>LOCAL STORAGE</span>
+            <div class="stats">
+                <span id="line-count">1 line</span>
+                <span id="word-count">0 words</span>
+                <span id="char-count">0 chars</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const editor = document.getElementById("editor");
+        const statusEl = document.getElementById("save-status");
+        const confirmBar = document.getElementById("confirm-bar");
+        const STORAGE_KEY = "flexos_notepad_v1";
+
+        function setStatus(label) {
+            statusEl.textContent = label;
+        }
+
+        function loadNote() {
+            editor.value = localStorage.getItem(STORAGE_KEY) || "";
+            updateStatus();
+            setStatus("Saved");
+        }
+
+        function saveNote() {
+            localStorage.setItem(STORAGE_KEY, editor.value);
+            setStatus("Saved");
+        }
+
+        function copyNote() {
+            if (!editor.value) return;
+            navigator.clipboard?.writeText(editor.value);
+            setStatus("Copied");
+            setTimeout(() => setStatus("Saved"), 1200);
+        }
+
+        function promptClear() {
+            if (!editor.value) return;
+            confirmBar.classList.add("active");
+        }
+
+        function cancelClear() {
+            confirmBar.classList.remove("active");
+        }
+
+        function confirmClear() {
+            editor.value = "";
+            saveNote();
+            updateStatus();
+            cancelClear();
+            setStatus("Cleared");
+            setTimeout(() => setStatus("Saved"), 1200);
+        }
+
+        function updateStatus() {
+            const raw = editor.value;
+            const trimmed = raw.trim();
+            const lines = raw ? raw.split("\n").length : 1;
+            const words = trimmed ? trimmed.split(/\s+/).length : 0;
+
+            document.getElementById("line-count").textContent =
+                lines + (lines === 1 ? " line" : " lines");
+            document.getElementById("word-count").textContent =
+                words + (words === 1 ? " word" : " words");
+            document.getElementById("char-count").textContent =
+                raw.length + (raw.length === 1 ? " char" : " chars");
+        }
+
+        editor.addEventListener("input", () => {
+            cancelClear();
+            setStatus("Saving...");
+            saveNote();
+            updateStatus();
+        });
+
+        loadNote();
+    </script>
+</body>
+
+</html>
