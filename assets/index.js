@@ -546,3 +546,18 @@ async function toggleOLED() {
 
   btn.disabled = false;
 }
+
+function setWallpaper(url) {
+  document.documentElement.style.setProperty(
+    "--bg-image",
+    `url("${url}")`
+  );
+}
+
+window.addEventListener("message", (event) => {
+  if (event.origin !== window.location.origin) return;
+
+  if (event.data?.type === "flexos-wallpaper") {
+    setWallpaper(event.data.url);
+  }
+});
