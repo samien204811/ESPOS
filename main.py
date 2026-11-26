@@ -1,7 +1,7 @@
 from os import ESP32OS
 
-WIFI_SSID = "Vodafone-6464"
-WIFI_PASS = "VbGDtuUMQBnK84YE"
+WIFI_SSID = "Fireandice"
+WIFI_PASS = "#Samien2015"
 
 def boot():
     os_system = ESP32OS()

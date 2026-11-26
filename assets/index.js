@@ -92,7 +92,7 @@ Examples:
 
       try {
         const AsyncFunction = Object.getPrototypeOf(
-          async function () {},
+          async function () { },
         ).constructor;
 
         const fn = new AsyncFunction(
@@ -101,7 +101,7 @@ Examples:
   "use strict";
   const console = undefined;
   return (async () => { 
-    return await (async () => { ${code} })();
+    return (${code});
   })();
   `,
         );
@@ -514,3 +514,4 @@ async function showWifiInfo() {
     popup.classList.remove("hidden");
   }
 }
+
