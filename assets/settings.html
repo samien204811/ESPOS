@@ -11,12 +11,14 @@
             box-sizing: border-box;
         }
 
+        html,
         body {
             margin: 0;
-            height: 100vh;
-            font-family: Arial, sans-serif;
-            color: #222;
-            background: #f5f6f8;
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #181a1f;
+            background: #f4f5f7;
         }
 
         .settings {
@@ -24,109 +26,185 @@
             height: 100%;
         }
 
+        /* macOS / One UI clean light sidebar */
         .sidebar {
-            width: 190px;
-            padding: 18px 10px;
-            background: #eceef2;
-            border-right: 1px solid #ddd;
+            width: 184px;
+            padding: 16px 10px;
+            background: #ebedf0;
+            border-right: 1px solid #e0e3e8;
             flex-shrink: 0;
         }
 
         .sidebar h2 {
-            font-size: 19px;
+            font-size: 18px;
+            font-weight: 600;
             padding: 0 10px;
-            margin: 5px 0 20px;
+            margin: 2px 0 14px;
+            letter-spacing: -0.2px;
         }
 
         .nav-item {
-            padding: 11px 12px;
-            margin: 4px 0;
-            border-radius: 7px;
+            padding: 9px 12px;
+            margin: 2px 0;
+            border-radius: 9px;
             cursor: pointer;
             font-size: 13px;
+            font-weight: 500;
+            color: #444954;
+            transition: background 0.14s, color 0.14s;
         }
 
         .nav-item:hover {
-            background: #dfe3e9;
+            background: #e1e4e9;
         }
 
         .nav-item.active {
-            background: #d9e6fa;
-            color: #1558a6;
+            background: #ffffff;
+            color: #0066cc;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
         }
 
+        /* One UI generous light header & grouped cards */
         .main {
             flex: 1;
-            padding: 28px;
+            padding: 24px 26px;
             overflow-y: auto;
+            background: #f4f5f7;
+        }
+
+        .header {
+            margin-bottom: 20px;
         }
 
         .main h1 {
-            font-size: 25px;
-            margin: 0 0 8px;
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0 0 4px;
+            letter-spacing: -0.3px;
         }
 
         .description {
-            font-size: 13px;
-            color: #777;
-            margin-bottom: 25px;
+            font-size: 12.5px;
+            color: #6b7280;
+            margin: 0;
         }
 
         .section {
             display: none;
+            max-width: 640px;
         }
 
         .section.active {
             display: block;
         }
 
-        .setting-card {
-            background: white;
-            border: 1px solid #e5e5e5;
-            border-radius: 10px;
-            padding: 17px;
+        .group {
+            background: #ffffff;
+            border: 1px solid #e6e8ec;
+            border-radius: 14px;
+            overflow: hidden;
             margin-bottom: 12px;
-        }
-
-        .setting-card h3 {
-            font-size: 14px;
-            margin: 0 0 6px;
-        }
-
-        .setting-card p {
-            font-size: 12px;
-            color: #777;
-            margin: 0;
         }
 
         .setting-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 16px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f0f1f4;
         }
 
-        select,
-        input[type="text"] {
-            padding: 7px 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            background: white;
+        .setting-row:last-child {
+            border-bottom: none;
         }
 
-        input[type="checkbox"] {
-            width: 17px;
-            height: 17px;
+        .setting-row h3 {
+            font-size: 13.5px;
+            font-weight: 500;
+            margin: 0 0 2px;
+        }
+
+        .setting-row p {
+            font-size: 12px;
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .value-label {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #4b5563;
+            text-align: right;
+        }
+
+        select {
+            padding: 6px 10px;
+            border: 1px solid #d5dae2;
+            border-radius: 8px;
+            background: #fafbfc;
+            color: #181a1f;
+            font-size: 12.5px;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: #0066cc;
+        }
+
+        /* Pill switch (macOS / One UI style) */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            background: #d1d5db;
+            border-radius: 999px;
             cursor: pointer;
+            transition: background 0.18s;
+        }
+
+        .slider::before {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 2px;
+            top: 2px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+            transition: transform 0.18s;
+        }
+
+        .switch input:checked+.slider {
+            background: #0066cc;
+        }
+
+        .switch input:checked+.slider::before {
+            transform: translateX(18px);
         }
 
         @media (max-width: 550px) {
             .sidebar {
-                width: 135px;
+                width: 128px;
+                padding: 14px 8px;
             }
 
             .main {
-                padding: 18px 12px;
+                padding: 18px 14px;
             }
         }
     </style>
@@ -134,10 +212,8 @@
 
 <body>
     <div class="settings">
-
         <aside class="sidebar">
             <h2>Settings</h2>
-
             <div class="nav-item active" onclick="showSection('system', this)">System</div>
             <div class="nav-item" onclick="showSection('display', this)">Display</div>
             <div class="nav-item" onclick="showSection('network', this)">Network</div>
@@ -146,40 +222,48 @@
         </aside>
 
         <main class="main">
-
             <!-- SYSTEM -->
             <section id="system" class="section active">
-                <h1>System</h1>
-                <p class="description">Manage basic FlexOS settings.</p>
+                <div class="header">
+                    <h1>System</h1>
+                    <p class="description">Hardware and core device controls.</p>
+                </div>
 
-                <div class="setting-card">
+                <div class="group">
                     <div class="setting-row">
                         <div>
                             <h3>OLED Display</h3>
-                            <p>Enable or disable the external OLED display.</p>
+                            <p>Toggle external OLED output</p>
                         </div>
-                        <input type="checkbox" id="oled-toggle">
+                        <label class="switch">
+                            <input type="checkbox" id="oled-toggle">
+                            <span class="slider"></span>
+                        </label>
                     </div>
-                </div>
 
-                <div class="setting-card">
-                    <h3>Device Name</h3>
-                    <p id="device-name">FlexOS</p>
+                    <div class="setting-row">
+                        <div>
+                            <h3>Device Name</h3>
+                            <p>Host identifier</p>
+                        </div>
+                        <span class="value-label" id="device-name">FlexOS</span>
+                    </div>
                 </div>
             </section>
 
             <!-- DISPLAY -->
             <section id="display" class="section">
-                <h1>Display</h1>
-                <p class="description">Customize your desktop appearance.</p>
+                <div class="header">
+                    <h1>Display</h1>
+                    <p class="description">Appearance and visual mode.</p>
+                </div>
 
-                <div class="setting-card">
+                <div class="group">
                     <div class="setting-row">
                         <div>
-                            <h3>Theme</h3>
-                            <p>Choose your preferred appearance.</p>
+                            <h3>Appearance</h3>
+                            <p>Interface theme mode</p>
                         </div>
-
                         <select id="theme-select">
                             <option value="light">Light</option>
                             <option value="dark">Dark</option>
@@ -190,49 +274,76 @@
 
             <!-- NETWORK -->
             <section id="network" class="section">
-                <h1>Network</h1>
-                <p class="description">Network connection information.</p>
-
-                <div class="setting-card">
-                    <h3>Wi-Fi Status</h3>
-                    <p id="wifi-status">Checking connection...</p>
+                <div class="header">
+                    <h1>Network</h1>
+                    <p class="description">Wi-Fi link and addressing.</p>
                 </div>
 
-                <div class="setting-card">
-                    <h3>IP Address</h3>
-                    <p id="ip-address">Loading...</p>
+                <div class="group">
+                    <div class="setting-row">
+                        <div>
+                            <h3>Wi-Fi Status</h3>
+                            <p>Current station state</p>
+                        </div>
+                        <span class="value-label" id="wifi-status">Checking...</span>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <h3>IP Address</h3>
+                            <p>Assigned local address</p>
+                        </div>
+                        <span class="value-label" id="ip-address">—</span>
+                    </div>
                 </div>
             </section>
 
             <!-- PERSONALIZATION -->
             <section id="personalization" class="section">
-                <h1>Personalization</h1>
-                <p class="description">Customize your FlexOS experience.</p>
+                <div class="header">
+                    <h1>Personalization</h1>
+                    <p class="description">Motion and desktop feel.</p>
+                </div>
 
-                <div class="setting-card">
+                <div class="group">
                     <div class="setting-row">
                         <div>
                             <h3>Desktop Animations</h3>
-                            <p>Enable or disable desktop animations.</p>
+                            <p>Smooth window transitions</p>
                         </div>
-                        <input type="checkbox" id="animations-toggle" checked>
+                        <label class="switch">
+                            <input type="checkbox" id="animations-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
                     </div>
                 </div>
             </section>
 
             <!-- ABOUT -->
             <section id="about" class="section">
-                <h1>About</h1>
-                <p class="description">Information about your operating system.</p>
+                <div class="header">
+                    <h1>About</h1>
+                    <p class="description">System details.</p>
+                </div>
 
-                <div class="setting-card">
-                    <h3>FlexOS</h3>
-                    <p>Embedded Web Operating System</p>
-                    <p>Version 1.0</p>
-                    <p>Powered by ESP32 and MicroPython</p>
+                <div class="group">
+                    <div class="setting-row">
+                        <div>
+                            <h3>Operating System</h3>
+                            <p>FlexOS Web Shell</p>
+                        </div>
+                        <span class="value-label">v1.0</span>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <h3>Runtime</h3>
+                            <p>ESP32 &amp; MicroPython</p>
+                        </div>
+                        <span class="value-label">Embedded</span>
+                    </div>
                 </div>
             </section>
-
         </main>
     </div>
 
@@ -250,23 +361,18 @@
             element.classList.add("active");
         }
 
-        // Local settings persistence
         const themeSelect = document.getElementById("theme-select");
-
         themeSelect.value = localStorage.getItem("flexos_theme") || "light";
-
         themeSelect.addEventListener("change", () => {
             localStorage.setItem("flexos_theme", themeSelect.value);
         });
 
         const animations = document.getElementById("animations-toggle");
         animations.checked = localStorage.getItem("flexos_animations") !== "false";
-
         animations.addEventListener("change", () => {
             localStorage.setItem("flexos_animations", animations.checked);
         });
 
-        // Retrieve device information from FlexOS
         async function loadNetworkInfo() {
             try {
                 const response = await fetch("/api/ping");
@@ -279,7 +385,7 @@
                     data.ip || "Unavailable";
             } catch (error) {
                 document.getElementById("wifi-status").textContent =
-                    "Unable to retrieve status";
+                    "Offline";
             }
         }
 
