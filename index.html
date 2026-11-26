@@ -19,72 +19,133 @@
 
     <div id="boot-screen">
         <div class="logo-area">
-            <i class="fa-brands fa-windows fa-3x "></i>
+            <div class="boot-emblem">
+                <svg class="flexos-rings" width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="ringLeft" x1="4" y1="10" x2="28" y2="38" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#0067c0" />
+                            <stop offset="100%" stop-color="#00a2ff" />
+                        </linearGradient>
+                        <linearGradient id="ringRight" x1="20" y1="10" x2="44" y2="38" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#00b7c3" />
+                            <stop offset="100%" stop-color="#4f46e5" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Left ring -->
+                    <circle cx="18.5" cy="24" r="11" stroke="url(#ringLeft)" stroke-width="3.2" />
+
+                    <!-- Gap on left ring where right ring crosses in front -->
+                    <path d="M 27.6 17.5 A 11 11 0 0 1 28.4 19.6" stroke="#f6f9fd" stroke-width="5.6"
+                        stroke-linecap="round" />
+
+                    <!-- Right ring -->
+                    <circle cx="29.5" cy="24" r="11" stroke="url(#ringRight)" stroke-width="3.2" />
+
+                    <!-- Gap on right ring where left ring crosses in front -->
+                    <path d="M 20.4 30.5 A 11 11 0 0 1 19.6 28.4" stroke="#f6f9fd" stroke-width="5.6"
+                        stroke-linecap="round" />
+
+                    <!-- Re-draw left ring front segment -->
+                    <path d="M 19.2 13 A 11 11 0 0 1 28.4 19.6" stroke="url(#ringLeft)" stroke-width="3.2"
+                        stroke-linecap="round" />
+                </svg>
+            </div>
             <h2 class="fade-in">FlexOS</h2>
+            <p class="boot-sub">Starting embedded environment...</p>
             <div class="loader-bar">
                 <div class="progress"></div>
             </div>
         </div>
     </div>
-    <div id="analog-clock">
+
+    <div id="analog-clock" class="glass" aria-label="Analog clock">
         <div class="clock-face">
+            <svg class="clock-ticks" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(15, 23, 42, 0.14)" stroke-width="1.5"
+                    stroke-dasharray="1 7.28" transform="rotate(-90 50 50)" />
+                <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(15, 23, 42, 0.42)" stroke-width="2.2"
+                    stroke-dasharray="1.8 22.07" transform="rotate(-90 50 50)" />
+            </svg>
             <div class="hand hour" id="hour-hand"></div>
             <div class="hand minute" id="minute-hand"></div>
             <div class="hand second" id="second-hand"></div>
             <div class="center-dot"></div>
         </div>
     </div>
+
+
     <div id="desktop">
-
         <div id="window-area"></div>
-
         <nav class="taskbar-container">
+
             <div class="taskbar glass">
+
                 <div class="app-icon start-btn" onclick="toggleStartMenu()">
-                    <i class="fa-brands fa-microsoft"></i>
+                    <svg class="flexos-rings" width="26" height="26" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="tbRingLeft" x1="4" y1="10" x2="28" y2="38"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#0078d4" />
+                                <stop offset="100%" stop-color="#00b7c3" />
+                            </linearGradient>
+                            <linearGradient id="tbRingRight" x1="20" y1="10" x2="44" y2="38"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#00b7c3" />
+                                <stop offset="100%" stop-color="#3b82f6" />
+                            </linearGradient>
+                        </defs>
+
+                        <circle cx="18.5" cy="24" r="11" stroke="url(#tbRingLeft)" stroke-width="3.6" />
+                        <path d="M 27.6 17.5 A 11 11 0 0 1 28.4 19.6" stroke="#f5f8fc" stroke-width="6"
+                            stroke-linecap="round" />
+
+                        <circle cx="29.5" cy="24" r="11" stroke="url(#tbRingRight)" stroke-width="3.6" />
+                        <path d="M 20.4 30.5 A 11 11 0 0 1 19.6 28.4" stroke="#f5f8fc" stroke-width="6"
+                            stroke-linecap="round" />
+
+                        <path d="M 19.2 13 A 11 11 0 0 1 28.4 19.6" stroke="url(#tbRingLeft)" stroke-width="3.6"
+                            stroke-linecap="round" />
+                    </svg>
+                    <div class="tooltip">Start</div>
                 </div>
 
-                <div class="separator"></div>
+                <div class="taskbar-sep"></div>
 
-                <div class="app-icon" onclick="WindowManager.open('terminal', 'Terminal', 'fa-terminal')">
-                    <i class="fa-solid fa-terminal" style="color: #0b84e7;"></i>
+                <div class="app-icon icon-terminal" onclick="WindowManager.open('terminal', 'Terminal', 'fa-terminal')">
+                    <i class="fa-solid fa-terminal"></i>
                     <div class="tooltip">Terminal</div>
                 </div>
 
-                <div class="app-icon" onclick="WindowManager.open('browser', 'Edge', 'fa-globe')">
-                    <i class="fa-brands fa-edge" style="color: #0078D7;"></i>
+                <div class="app-icon icon-browser" onclick="WindowManager.open('browser', 'Browser', 'fa-globe')">
+                    <i class="fa-brands fa-edge"></i>
                     <div class="tooltip">Browser</div>
                 </div>
 
-                <div class="app-icon" onclick="WindowManager.open('notepad', 'Notepad', 'fa-note-sticky')">
-                    <i class="fa-solid fa-note-sticky" style="color: #333;"></i>
+                <div class="app-icon icon-notepad" onclick="WindowManager.open('notepad', 'Notepad', 'fa-note-sticky')">
+                    <i class="fa-solid fa-note-sticky"></i>
                     <div class="tooltip">Notepad</div>
                 </div>
 
-                <div class="app-icon" onclick="WindowManager.open('settings', 'Settings', 'fa-gear')">
-                    <i class="fa-solid fa-gear" style="color: #555;"></i>
+                <div class="app-icon icon-settings" onclick="WindowManager.open('settings', 'Settings', 'fa-gear')">
+                    <i class="fa-solid fa-gear"></i>
                     <div class="tooltip">Settings</div>
                 </div>
             </div>
 
 
-
             <div class="system-tray glass">
-
                 <div class="oled-control">
                     <div class="oled-info">
-                        <div class="oled-icon">
-                            <i class="fa-solid fa-display"></i>
-                        </div>
+
                         <div class="oled-label">
-                            <span>OLED DISPLAY</span>
+                            <span>OLED</span>
                             <small id="oledStatus">OFF</small>
                         </div>
                     </div>
 
-                    <button id="oledBtn" onclick="toggleOLED()">
+                    <button id="oledBtn" type="button" onclick="toggleOLED()">
                         <i class="fa-solid fa-power-off"></i>
-                        <span>Turn OLED ON</span>
                     </button>
                 </div>
 
@@ -96,7 +157,6 @@
                 </div>
 
                 <div class="clock" id="system-clock">12:00 PM</div>
-
             </div>
 
         </nav>
@@ -104,26 +164,47 @@
         <div id="start-menu" class="glass hidden">
             <div class="search-bar">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" placeholder="Type here to search...">
+                <input type="text" id="start-search" placeholder="Search apps or commands...">
             </div>
-            <div class="pinned-apps">
 
-                <h5>Apps</h5>
+            <div class="pinned-apps">
+                <div class="section-header">
+                    <h5>Apps</h5>
+                    <span>FlexOS</span>
+                </div>
+
                 <div class="grid">
-                    <div class="grid-item" onclick="WindowManager.open('terminal', 'Terminal' , 'fa-terminal' )"> <i
-                            class="fa-solid fa-terminal"></i> <span>Terminal</span> </div>
-                    <div class="grid-item" onclick="openApp('files', 'Files', 'fa-folder')"> <i
-                            class="fa-solid fa-folder"></i> <span>Files</span> </div>
-                    <div class="grid-item" onclick="openApp('network', 'Network', 'fa-wifi')"> <i
-                            class="fa-solid fa-wifi"></i> <span>Network</span> </div>
-                    <div class="grid-item" onclick="openApp('monitor', 'Monitor', 'fa-chart-line')"> <i
-                            class="fa-solid fa-chart-line"></i> <span>Monitor</span> </div>
+                    <div class="grid-item" onclick="WindowManager.open('terminal', 'Terminal', 'fa-terminal')">
+                        <div class="app-tile"><i class="fa-solid fa-terminal"></i></div>
+                        <span>Terminal</span>
+                    </div>
+
+                    <div class="grid-item" onclick="openApp('files', 'Files', 'fa-folder')">
+                        <div class="app-tile"><i class="fa-solid fa-folder"></i></div>
+                        <span>Files</span>
+                    </div>
+
+                    <div class="grid-item" onclick="openApp('network', 'Network', 'fa-wifi')">
+                        <div class="app-tile"><i class="fa-solid fa-wifi"></i></div>
+                        <span>Network</span>
+                    </div>
+
+                    <div class="grid-item" onclick="openApp('monitor', 'Monitor', 'fa-chart-line')">
+                        <div class="app-tile"><i class="fa-solid fa-chart-line"></i></div>
+                        <span>Monitor</span>
+                    </div>
                 </div>
             </div>
+
             <div class="user-profile">
                 <div class="avatar"><i class="fa-solid fa-user"></i></div>
-                <span>FlexOS</span>
-                <i class="fa-solid fa-power-off power-btn"></i>
+                <div class="user-meta">
+                    <span class="user-name">FlexOS</span>
+                    <small>ESP32 Session</small>
+                </div>
+                <button class="power-btn" title="Power" type="button">
+                    <i class="fa-solid fa-power-off"></i>
+                </button>
             </div>
         </div>
 

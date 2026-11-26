@@ -167,7 +167,7 @@ window.addEventListener("load", () => {
     const bootScreen = document.getElementById("boot-screen");
     bootScreen.style.opacity = "0";
     setTimeout(() => bootScreen.remove(), 1000);
-  }, 2500); // 2.5s fake boot time
+  }, 1200); // 1s fake boot time
 });
 
 /* --- 2. Clock --- */
@@ -536,9 +536,6 @@ async function toggleOLED() {
     const data = await response.json();
 
     status.innerText = data.status;
-    btn.innerText = data.oled
-      ? "Turn OLED OFF"
-      : "Turn OLED ON";
 
   } catch (error) {
     status.innerText = "Connection error";
