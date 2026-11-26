@@ -264,11 +264,11 @@ class WindowManager {
     `;
     } else if (appId === "terminal") {
       content = `
-    <div class="terminal">
-        <div id="term-output" class="term-output"></div>
+    <div class="terminal" onclick="document.getElementById('term-input')?.focus()">
+        <div id="term-output" class="term-output">FlexOS Shell v1.0 — type 'help' for commands.\n\n</div>
         <div class="term-input-line">
-            <span class="prompt">$</span>
-            <input id="term-input" type="text" autocomplete="off">
+            <span class="prompt">flexos@esp32:~$</span>
+            <input id="term-input" type="text" autocomplete="off" spellcheck="false" autofocus>
         </div>
     </div>
   `;
@@ -409,23 +409,16 @@ class WindowManager {
 
 function updateAnalogClock() {
   const now = new Date();
-
-  const seconds = now.getSeconds();
-  const minutes = now.getMinutes();
-  const hours = now.getHours();
-
-  const secondDeg = seconds * 6;
-  const minuteDeg = minutes * 6 + seconds * 0.1;
-  const hourDeg = (hours % 12) * 30 + minutes * 0.5;
-
-  document.getElementById("second-hand").style.transform =
-    `translateX(-50%) rotate(${secondDeg}deg)`;
-
-  document.getElementById("minute-hand").style.transform =
-    `translateX(-50%) rotate(${minuteDeg}deg)`;
+  const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+  const min = now.getMinutes() + sec / 60;
+  const hr = (now.getHours() % 12) + min / 60;
 
   document.getElementById("hour-hand").style.transform =
-    `translateX(-50%) rotate(${hourDeg}deg)`;
+    `translateX(-50%) rotate(${hr * 30}deg)`;
+  document.getElementById("minute-hand").style.transform =
+    `translateX(-50%) rotate(${min * 6}deg)`;
+  document.getElementById("second-hand").style.transform =
+    `translateX(-50%) rotate(${sec * 6}deg)`;
 }
 
 setInterval(updateAnalogClock, 1000);

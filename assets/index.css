@@ -544,29 +544,47 @@ body {
 
 .terminal {
     height: 100%;
-    background: #0d1117;
-    color: #c9d1d9;
-    font-family: monospace;
+    background: #10141c;
+    color: #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
     display: flex;
     flex-direction: column;
-    padding: 10px;
+    padding: 12px 14px;
+    cursor: text;
+    user-select: text;
 }
 
 .term-output {
     flex: 1;
     overflow-y: auto;
     white-space: pre-wrap;
-    font-size: 13px;
+    word-break: break-word;
+    padding-bottom: 6px;
+}
+
+.term-output::-webkit-scrollbar {
+    width: 6px;
+}
+
+.term-output::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
 }
 
 .term-input-line {
     display: flex;
     align-items: center;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .prompt {
-    margin-right: 6px;
-    color: #58a6ff;
+    color: #38bdf8;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 #term-input {
@@ -574,8 +592,10 @@ body {
     background: transparent;
     border: none;
     outline: none;
-    color: white;
-    font-family: monospace;
+    color: #ffffff;
+    caret-color: #38bdf8;
+    font-family: inherit;
+    font-size: inherit;
 }
 
 #analog-clock {
