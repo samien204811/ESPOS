@@ -278,18 +278,18 @@ class WindowManager {
     /* -------------------------- */
 
     win.innerHTML = `
-        <div class="title-bar" onmousedown="WindowManager.startDrag(event, '${win.id}')">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <i class="${iconClass}"></i> <span>${title}</span>
-            </div>
-            <div class="win-controls">
-                <span class="min-btn" onclick="WindowManager.minimize('${win.id}')"></span>
-                <span class="max-btn" onclick="WindowManager.maximize('${win.id}')"></span>
-                <span class="close-btn" onclick="WindowManager.close('${win.id}')"></span>
-            </div>
+    <div class="title-bar" onmousedown="WindowManager.startDrag(event, '${win.id}')">
+        <div style="display:flex; align-items:center; gap:8px;">
+            <span>${title}</span>
         </div>
-        <div class="window-body" style="padding:0; display:flex; flex-direction:column; height:calc(100% - 32px);">${content}</div>
-    `;
+        <div class="win-controls">
+            <span class="min-btn" onclick="WindowManager.minimize('${win.id}')"></span>
+            <span class="max-btn" onclick="WindowManager.maximize('${win.id}')"></span>
+            <span class="close-btn" onclick="WindowManager.close('${win.id}')"></span>
+        </div>
+    </div>
+    <div class="window-body" style="padding:0; display:flex; flex-direction:column; height:calc(100% - 32px);">${content}</div>
+`;
 
     document.getElementById("window-area").appendChild(win);
 
