@@ -1,114 +1,269 @@
 import network
 import socket
+import machine
 import time
+import ujson
+from os_oled import OLEDDisplay
+
 
 
 class ESP32OS:
     def __init__(self):
         self.wlan = network.WLAN(network.STA_IF)
-        self.server_socket = None
+        self.oled = None
+        self.oled_on = False
+        self.display = OLEDDisplay()
+        
+    # OLED (Handeled in os_oled.py)
+    
+    def toggle_oled(self):
+        return self.display.toggle_oled()
+
+    def update_oled(self):
+        self.display.refresh()
+        
 
     # -------------------------
-    # CONNECT TO HOME NETWORK
+    # WIFI CONNECT
     # -------------------------
-    def connect_wifi(self, ssid, password, timeout=15):
+    def connect_wifi(self, ssid, password):
         self.wlan.active(True)
+        self.wlan.connect(ssid, password)
 
-        if not self.wlan.isconnected():
-            print("Connecting to WiFi...")
-            self.wlan.connect(ssid, password)
+        while not self.wlan.isconnected():
+            pass
 
-            start = time.time()
-
-            while not self.wlan.isconnected():
-                if time.time() - start > timeout:
-                    print("WiFi connection failed")
-                    return False
-                time.sleep(0.5)
-
-        print("Connected to WiFi")
-        print("Network config:", self.wlan.ifconfig())
+        print("Connected:", self.wlan.ifconfig())
+        self.ip = self.wlan.ifconfig()[0]
         return True
 
     # -------------------------
-    # UI (your OS homepage)
+    # READ FILE
     # -------------------------
-    def html_ui(self):
-        return """
-        <html>
-        <head>
-            <title>ESP32 OS</title>
-            <style>
-                body { font-family: Arial; background:#0f0f0f; color:#00ff88; text-align:center; }
-                button { padding:10px; margin:10px; }
-                .card { margin:20px; padding:20px; border:1px solid #00ff88; display:inline-block; }
-            </style>
-        </head>
-
-        <body>
-            <h1>ESP32 Web OS</h1>
-
-            <div class="card">
-                <button onclick="scan()">WiFi Scan</button>
-                <pre id="out"></pre>
-            </div>
-
-            <script>
-                function scan(){
-                    fetch('/api/scan')
-                    .then(r => r.text())
-                    .then(d => document.getElementById('out').innerText = d);
-                }
-            </script>
-        </body>
-        </html>
-        """
+    def read_file(self, path):
+        try:
+            with open(path, "r") as f:
+                return f.read()
+        except:
+            return "404 Not Found"
 
     # -------------------------
-    # TOOL: WIFI SCANNER
+    # MIME TYPES
     # -------------------------
-    def scan_wifi(self):
-        scan_wlan = network.WLAN(network.STA_IF)
-        scan_wlan.active(True)
+    def mime(self, path):
+        if path.endswith(".html"):
+            return "text/html"
+        if path.endswith(".css"):
+            return "text/css"
+        if path.endswith(".js"):
+            return "application/javascript"
+        return "text/plain"
+    
+    def url_decode(self, s):
+        s = s.replace('+', ' ')
+        parts = s.split('%')
+        if len(parts) == 1:
+            return s
+        result = parts[0]
+        for p in parts[1:]:
+            try:
+                result += chr(int(p[:2], 16)) + p[2:]
+            except:
+                result += '%' + p
+        return result
+    
+    # -------------------------
+    # Handle API
+    # -------------------------
+    def handle_api(self, path):
 
-        nets = scan_wlan.scan()
-        result = []
+        # /api/ping
+        if path == "/api/ping":
+            return "text/plain", "pong"
+        
+        # /api/oled
+        if path == "/api/oled":
+            state = self.toggle_oled()
 
-        for n in nets:
-            ssid = n[0].decode()
-            rssi = n[3]
-            result.append(f"{ssid} ({rssi})")
+            return "application/json", ujson.dumps({
+                "oled": state,
+                "status": "ON" if state else "OFF"
+            })
 
-        return "\n".join(result)
+        # /api/cmd?c=xxx
+        if path.startswith("/api/cmd"):
+            try:
+                if "c=" in path:
+                    cmd_encoded = path.split("c=")[1]
+                    cmd_raw = self.url_decode(cmd_encoded)
+                    cmd_parts = cmd_raw.split(" ")
+
+                    cmd = cmd_parts[0]
+                    args = cmd_parts[1:]
+                else:
+                    cmd = ""
+
+                # ---- SYSTEM COMMANDS ----
+                if cmd == "mem":
+                    import gc
+                    gc.collect()
+                    return "text/plain", "Free RAM: {}".format(gc.mem_free())
+
+                elif cmd == "time":
+                    return "text/plain", str(time.time())
+
+                elif cmd == "scan":
+                    nets = self.wlan.scan()
+                    result = []
+
+                    for n in nets:
+                        result.append({
+                            "ssid": n[0].decode(),
+                            "rssi": n[3]
+                        })
+
+                    return "application/json", ujson.dumps(result)
+                
+                elif cmd == "ping":
+                    if len(args) == 0:
+                        return "text/plain", "Usage: ping <ip>"
+
+                    ip = args[0]
+
+                    try:
+                        s = socket.socket()
+                        s.settimeout(2)
+                        start = time.ticks_ms()
+                        s.connect((ip, 80))   # try HTTP port
+                        s.close()
+                        end = time.ticks_ms()
+
+                        latency = time.ticks_diff(end, start)
+                        return "text/plain", "Reply from {}: time={}ms".format(ip, latency)
+
+                    except:
+                        return "text/plain", "Host unreachable"
+                    
+                elif cmd == "portscan":
+                    if len(args) == 0:
+                        return "text/plain", "Usage: portscan <ip>"
+
+                    ip = args[0]
+                    open_ports = []
+
+                    common_ports = [21, 22, 23, 80, 443, 8080]
+
+                    for port in common_ports:
+                        try:
+                            s = socket.socket()
+                            s.settimeout(0.5)
+                            s.connect((ip, port))
+                            s.close()
+                            open_ports.append(port)
+                        except:
+                            pass
+
+                    return "application/json", ujson.dumps(open_ports)
+
+                elif cmd == "ip":
+                    return "text/plain", self.wlan.ifconfig()[0]
+                
+                elif cmd == "wifi":
+                    try:
+                        ssid = self.wlan.config('essid') if self.wlan.isconnected() else "Not Connected"
+                        ip = self.wlan.ifconfig()[0]
+                        rssi = self.wlan.status('rssi') if self.wlan.isconnected() else 0
+
+                        data = {
+                            "ssid": ssid,
+                            "ip": ip,
+                            "rssi": rssi
+                        }
+
+                        return "application/json", ujson.dumps(data)
+
+                    except Exception as e:
+                        return "text/plain", "Error: " + str(e)
+
+                else:
+                    return "text/plain", "Unknown cmd: " + cmd
+
+            except Exception as e:
+                return "text/plain", "Error: " + str(e)
+
+        return None
 
     # -------------------------
-    # API ROUTER
+    # ROUTER
     # -------------------------
     def handle_request(self, request):
-        if "/api/scan" in request:
-            return self.scan_wifi()
 
-        return self.html_ui()
+        try:
+            path = request.split(" ")[1]
+        except:
+            path = "/"
+
+        # root → index.html in assets
+        if path == "/":
+            path = "/assets/index.html"
+        
+        elif path == "/browser":
+            path = "/assets/browser.html"
+
+        # serve static assets
+        if path.startswith("/assets/"):
+            content = self.read_file(path)
+            return self.mime(path), content
+
+        # API handling
+        if path.startswith("/api/"):
+            result = self.handle_api(path)
+            if result:
+                return result
+
+        return "text/plain", "404"
 
     # -------------------------
-    # WEB SERVER
+    # SERVER
     # -------------------------
     def start_server(self):
         addr = socket.getaddrinfo('0.0.0.0', 80)[0][-1]
 
-        self.server_socket = socket.socket()
-        self.server_socket.bind(addr)
-        self.server_socket.listen(5)
+        s = socket.socket()
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind(addr)
+        s.listen(5)
+        s.settimeout(0.5)
 
-        print("OS running on:")
-        print(self.wlan.ifconfig()[0])
+        print("OS running at:", self.wlan.ifconfig()[0])
+
+        last_oled_update = time.ticks_ms()
 
         while True:
-            client, addr = self.server_socket.accept()
-            request = client.recv(1024).decode()
+            try:
+                client, addr = s.accept()
 
-            response = self.handle_request(request)
+                request = client.recv(1024).decode()
 
-            client.send("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n")
-            client.send(response)
-            client.close()
+                mime, response = self.handle_request(request)
+
+                client.send("HTTP/1.1 200 OK\r\n")
+                client.send("Content-Type: {}\r\n\r\n".format(mime))
+                client.send(response)
+
+                client.close()
+
+            except OSError:
+                # Timeout: no incoming connection
+                pass
+
+            except Exception as e:
+                print("Server error:", e)
+
+            # Independent OLED refresh
+            if time.ticks_diff(
+                time.ticks_ms(), last_oled_update
+            ) >= 2000:
+                self.update_oled()
+                last_oled_update = time.ticks_ms()
+
