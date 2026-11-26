@@ -287,7 +287,7 @@ class WindowManager {
     win.innerHTML = `
     <div class="title-bar" onmousedown="WindowManager.startDrag(event, '${win.id}')">
         <div style="display:flex; align-items:center; gap:8px;">
-            <span>${title}</span>
+            <span><b>${title}</b></span>
         </div>
         <div class="win-controls">
             <span class="min-btn" onclick="WindowManager.minimize('${win.id}')"></span>
