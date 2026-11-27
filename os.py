@@ -4,6 +4,8 @@ import machine
 import time
 import ujson
 from os_oled import OLEDDisplay
+from usb_serial import USBSerialOutput
+import ujson
 
 
 
@@ -13,6 +15,7 @@ class ESP32OS:
         self.oled = None
         self.oled_on = False
         self.display = OLEDDisplay()
+        self.usb_serial = USBSerialOutput()
         
     # OLED (Handeled in os_oled.py)
     
@@ -36,6 +39,49 @@ class ESP32OS:
         print("Connected:", self.wlan.ifconfig())
         self.ip = self.wlan.ifconfig()[0]
         return True
+    
+    
+    def read_http_request(self, client):
+        request = b""
+
+        # Read until HTTP headers are complete.
+        while b"\r\n\r\n" not in request:
+            chunk = client.recv(512)
+
+            if not chunk:
+                break
+
+            request += chunk
+
+            if len(request) > 4096:
+                raise ValueError("HTTP headers too large")
+
+        if b"\r\n\r\n" not in request:
+            return request
+
+        headers, body = request.split(b"\r\n\r\n", 1)
+
+        content_length = 0
+
+        for line in headers.split(b"\r\n")[1:]:
+            if line.lower().startswith(b"content-length:"):
+                content_length = int(line.split(b":", 1)[1].strip())
+                break
+
+        if content_length > 8192:
+            raise ValueError("HTTP body too large")
+
+        # Read the remaining body.
+        while len(body) < content_length:
+            chunk = client.recv(min(512, content_length - len(body)))
+
+            if not chunk:
+                break
+
+            body += chunk
+
+        return headers + b"\r\n\r\n" + body
+
 
     # -------------------------
     # READ FILE
@@ -196,32 +242,79 @@ class ESP32OS:
     # -------------------------
     # ROUTER
     # -------------------------
+    
     def handle_request(self, request):
 
         try:
-            path = request.split(" ")[1]
-        except:
-            path = "/"
+            # The HTTP request is received as bytes.
+            headers, body = request.split(b"\r\n\r\n", 1)
 
-        # root → index.html in assets
+            request_line = headers.split(b"\r\n", 1)[0].decode("utf-8")
+            parts = request_line.split(" ")
+
+            method = parts[0]
+            path = parts[1]
+
+        except Exception:
+            return "text/plain", "400 Bad Request"
+
+        # ---------------------------------
+        # TOOLBOX -> ESP32 -> USB SERIAL
+        # ---------------------------------
+        if method == "POST" and path == "/api/sensors/transmit":
+            try:
+                payload = ujson.loads(body.decode("utf-8"))
+                record = payload.get("record", "")
+
+                if not isinstance(record, str) or not record:
+                    raise ValueError("Invalid sensor record")
+
+                success = self.usb_serial.send(record)
+
+                return "application/json", ujson.dumps({
+                    "success": success,
+                    "records_sent": self.usb_serial.records_sent,
+                    "error": self.usb_serial.last_error
+                })
+
+            except Exception as error:
+                return "application/json", ujson.dumps({
+                    "success": False,
+                    "error": str(error)
+                })
+
+        # ---------------------------------
+        # STATIC PAGES
+        # ---------------------------------
         if path == "/":
             path = "/assets/index.html"
-        
+
         elif path == "/browser":
             path = "/assets/browser.html"
 
-        # serve static assets
         if path.startswith("/assets/"):
-            content = self.read_file(path)
-            return self.mime(path), content
+            return self.mime(path), self.read_file(path)
 
-        # API handling
+        # ---------------------------------
+        # SENSOR STATUS
+        # ---------------------------------
+        if path == "/api/sensors/status":
+            return (
+                "application/json",
+                ujson.dumps(self.usb_serial.get_status())
+            )
+
+        # ---------------------------------
+        # OTHER API ROUTES
+        # ---------------------------------
         if path.startswith("/api/"):
             result = self.handle_api(path)
+
             if result:
                 return result
 
-        return "text/plain", "404"
+        return "text/plain", "404 Not Found"
+
 
     # -------------------------
     # SERVER
@@ -243,15 +336,22 @@ class ESP32OS:
             try:
                 client, addr = s.accept()
 
-                request = client.recv(1024).decode()
-
+                request = self.read_http_request(client)
                 mime, response = self.handle_request(request)
 
-                client.send("HTTP/1.1 200 OK\r\n")
-                client.send("Content-Type: {}\r\n\r\n".format(mime))
-                client.send(response)
+                if isinstance(response, str):
+                    response = response.encode("utf-8")
 
-                client.close()
+                header = (
+                    "HTTP/1.1 200 OK\r\n"
+                    "Content-Type: {}\r\n"
+                    "Content-Length: {}\r\n"
+                    "Connection: close\r\n"
+                    "\r\n"
+                ).format(mime, len(response))
+
+                client.send(header.encode("utf-8"))
+                client.send(response)
 
             except OSError:
                 # Timeout: no incoming connection
@@ -259,6 +359,7 @@ class ESP32OS:
 
             except Exception as e:
                 print("Server error:", e)
+                
 
             # Independent OLED refresh
             if time.ticks_diff(

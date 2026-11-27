@@ -500,6 +500,9 @@
             document.getElementById('live-clock').textContent = `${dateStr} • ${timeStr}`;
         }
 
+        if (document.getElementById('browser-url-bar').value == "http://localhost:5000/browser") {
+            document.getElementById('browser-url-bar').value = "Home";
+        }
         updateClock();
         setInterval(updateClock, 10000);
         document.getElementById('url-input').focus();

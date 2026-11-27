@@ -279,6 +279,13 @@ class WindowManager {
             style="width:100%; height:100%; border:none; background:#f5f6f8;">
         </iframe>
     `;
+    } else if (appId === "toolbox") {
+      content = `
+        <iframe
+            src="/assets/toolbox.html"
+            style="width:100%; height:100%; border:none; background:#f5f6f8;">
+        </iframe>
+    `;
     } else {
       content = `<div style="padding:20px;">Placeholder for ${title}</div>`;
     }

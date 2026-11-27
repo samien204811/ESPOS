@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlexOS Toolbox</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #20242b;
+            background: #f3f5f8;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app {
+            display: flex;
+            height: 100%;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: 215px;
+            flex-shrink: 0;
+            background: #e9edf3;
+            border-right: 1px solid #dce1e8;
+            padding: 20px 12px;
+            overflow-y: auto;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: 700;
+            padding: 4px 10px 24px;
+        }
+
+        .brand small {
+            display: block;
+            font-size: 10px;
+            font-weight: normal;
+            color: #7b8491;
+            margin-top: 5px;
+        }
+
+        .nav-label {
+            padding: 12px 10px 7px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #87909d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            padding: 11px 12px;
+            margin: 3px 0;
+            border-radius: 7px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: #dce2eb;
+        }
+
+        .nav-item.active {
+            background: #d6e5fa;
+            color: #1558a6;
+            font-weight: 600;
+        }
+
+        /* Main area */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .topbar {
+            height: 54px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 22px;
+            background: rgba(255, 255, 255, .8);
+            border-bottom: 1px solid #e1e5eb;
+        }
+
+        .topbar-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #78818d;
+            font-size: 11px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #aab1bb;
+            border-radius: 50%;
+        }
+
+        .status-dot.running {
+            background: #16a34a;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .page {
+            display: none;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-heading {
+            margin-bottom: 22px;
+        }
+
+        .page-heading h1 {
+            font-size: 23px;
+            margin: 0 0 7px;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #7a8491;
+            font-size: 12px;
+        }
+
+        /* Cards */
+
+        .card {
+            background: #fff;
+            border: 1px solid #e3e7ed;
+            border-radius: 10px;
+            padding: 17px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .card-description {
+            font-size: 11px;
+            color: #84909d;
+            margin-bottom: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+        }
+
+        .sensor-library {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 10px;
+        }
+
+        .sensor-option {
+            text-align: left;
+            background: #f8fafc;
+            border: 1px solid #e3e7ed;
+            border-radius: 8px;
+            padding: 13px;
+        }
+
+        .sensor-option:hover {
+            border-color: #5794d8;
+            background: #f0f6ff;
+        }
+
+        .sensor-option .sensor-icon {
+            font-size: 20px;
+            margin-bottom: 9px;
+        }
+
+        .sensor-option strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .sensor-option span {
+            display: block;
+            font-size: 10px;
+            color: #89929e;
+            margin-top: 4px;
+        }
+
+        /* Sensor cards */
+
+        .sensor-card {
+            border: 1px solid #e3e7ed;
+            background: #fff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 11px;
+        }
+
+        .sensor-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+
+        .sensor-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .sensor-id {
+            font-size: 10px;
+            color: #89929e;
+            margin-top: 3px;
+        }
+
+        .sensor-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .sensor-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .field-control label {
+            display: block;
+            font-size: 11px;
+            color: #6f7a88;
+            margin-bottom: 7px;
+        }
+
+        .field-value {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .field-control input[type="range"] {
+            width: 100%;
+            accent-color: #2879cf;
+        }
+
+        .field-control input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #2879cf;
+        }
+
+        /* Controls */
+
+        .btn {
+            border: 1px solid #dce1e8;
+            border-radius: 6px;
+            padding: 8px 12px;
+            background: #fff;
+            color: #394250;
+            font-size: 11px;
+        }
+
+        .btn:hover {
+            background: #f1f4f8;
+        }
+
+        .btn.primary {
+            background: #176bc0;
+            border-color: #176bc0;
+            color: #fff;
+        }
+
+        .btn.primary:hover {
+            background: #105ba6;
+        }
+
+        .btn.danger {
+            color: #c03939;
+        }
+
+        .btn.small {
+            padding: 5px 8px;
+            font-size: 10px;
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        select,
+        input[type="number"],
+        input[type="text"],
+        textarea {
+            border: 1px solid #dce1e8;
+            border-radius: 6px;
+            padding: 8px 10px;
+            background: white;
+            color: #303844;
+            outline: none;
+            font-size: 12px;
+            width: 100%;
+        }
+
+        select:focus,
+        input:focus,
+        textarea:focus {
+            border-color: #5794d8;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin: 12px 0;
+        }
+
+        .setting-row label {
+            font-size: 12px;
+            color: #596575;
+        }
+
+        .setting-row select,
+        .setting-row input {
+            max-width: 190px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            color: #697483;
+            margin-bottom: 6px;
+        }
+
+        /* Output */
+
+        .output {
+            min-height: 120px;
+            max-height: 250px;
+            overflow: auto;
+            background: #171c24;
+            color: #b8e3c2;
+            padding: 13px;
+            border-radius: 7px;
+            font-family: monospace;
+            font-size: 11px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: #929ba7;
+            font-size: 12px;
+            border: 1px dashed #dce1e8;
+            border-radius: 8px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .muted {
+            color: #8a94a1;
+            font-size: 11px;
+        }
+
+        @media(max-width:650px) {
+            .sidebar {
+                width: 145px;
+                padding: 12px 7px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .topbar {
+                padding: 0 13px;
+            }
+
+            .setting-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .setting-row select,
+            .setting-row input {
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <aside class="sidebar">
+            <div class="brand">
+                FlexOS
+                <small>Hardware Toolbox</small>
+            </div>
+
+            <div class="nav-label">Simulator</div>
+            <div class="nav-item active" data-page="sensors">◈ Sensors</div>
+            <div class="nav-item" data-page="simulation">◉ Simulation</div>
+
+            <div class="nav-label">Communication</div>
+            <div class="nav-item" data-page="format">⌘ Data Format</div>
+            <div class="nav-item" data-page="transmission">⇄ Transmission</div>
+
+            <div class="nav-label">Tools</div>
+            <div class="nav-item" data-page="monitor">▤ Output Monitor</div>
+        </aside>
+
+        <main class="main">
+
+            <header class="topbar">
+                <div class="topbar-title" id="page-title">Sensor Simulator</div>
+
+                <div class="connection-status">
+                    <span class="status-dot" id="status-dot"></span>
+                    <span id="status-text">Simulation stopped</span>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <!-- SENSORS -->
+                <section class="page active" id="page-sensors">
+                    <div class="page-heading">
+                        <h1>Sensor Simulator</h1>
+                        <p>Add and configure multiple virtual hardware sensors.</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Sensor Library</div>
+                        <div class="card-description">
+                            Select a sensor to add it to your virtual setup.
+                        </div>
+
+                        <div class="sensor-library" id="sensor-library"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Active Sensors</div>
+                        <div class="card-description">
+                            Configure individual sensor values and enable or disable them.
+                        </div>
+
+                        <div id="active-sensors">
+                            <div class="empty">
+                                No sensors added yet. Select sensors from the library above.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SIMULATION -->
+                <section class="page" id="page-simulation">
+                    <div class="page-heading">
+                        <h1>Simulation</h1>
+                        <p>Configure how simulated sensor readings behave.</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Simulation Mode</div>
+                        <div class="card-description">
+                            Choose how sensor values are generated.
+                        </div>
+
+                        <div class="form-group">
+                            <label for="simulation-mode">Mode</label>
+                            <select id="simulation-mode">
+                                <option value="manual">Manual values</option>
+                                <option value="random">Random values</option>
+                                <option value="range">Random within configured ranges</option>
+                                <option value="wave">Continuous fluctuations</option>
+                            </select>
+                        </div>
+
+                        <p class="muted">
+                            Manual mode uses the values configured in each sensor.
+                            Other modes generate new values during each simulation cycle.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Simulation Controls</div>
+                        <div class="toolbar">
+                            <button class="btn primary" id="start-simulation">Start simulation</button>
+                            <button class="btn" id="stop-simulation">Stop simulation</button>
+                            <button class="btn" id="single-cycle">Generate one reading</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FORMAT -->
+                <section class="page" id="page-format">
+                    <div class="page-heading">
+                        <h1>Data Format</h1>
+                        <p>Configure exactly how sensor readings are serialized.</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Output Format</div>
+
+                        <div class="form-group">
+                            <label for="output-format">Serialization</label>
+                            <select id="output-format">
+                                <option value="json">JSON</option>
+                                <option value="csv">CSV</option>
+                                <option value="keyvalue">Key-value pairs</option>
+                                <option value="custom">Custom template</option>
+                            </select>
+                        </div>
+
+                        <div id="separator-settings">
+                            <div class="grid">
+                                <div class="form-group">
+                                    <label for="field-separator">Field separator</label>
+                                    <input id="field-separator" type="text" value=",">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="key-separator">Key-value separator</label>
+                                    <input id="key-separator" type="text" value="=">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="record-separator">Record separator</label>
+                                    <select id="record-separator">
+                                        <option value="newline">New line (\\n)</option>
+                                        <option value="semicolon">Semicolon (;)</option>
+                                        <option value="pipe">Pipe (|)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="decimal-separator">Decimal separator</label>
+                                    <select id="decimal-separator">
+                                        <option value=".">Period (.)</option>
+                                        <option value=",">Comma (,)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="custom-template">Custom template</label>
+                            <textarea id="custom-template" rows="3"
+                                placeholder="{DHT22_1.temperature},{DHT22_1.humidity}"></textarea>
+                            <p class="muted">
+                                Use {SENSOR_ID.field} placeholders. For example:
+                                {DHT22_1.temperature}
+                            </p>
+                        </div>
+
+                        <div class="setting-row">
+                            <label for="include-names">Include sensor names in CSV</label>
+                            <input type="checkbox" id="include-names" checked>
+                        </div>
+
+                        <div class="setting-row">
+                            <label for="include-timestamp">Include timestamp</label>
+                            <input type="checkbox" id="include-timestamp">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TRANSMISSION -->
+                <section class="page" id="page-transmission">
+                    <div class="page-heading">
+                        <h1>Transmission</h1>
+                        <p>Configure how frequently simulated readings are generated and sent.</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Transmission Interval</div>
+
+                        <div class="form-group">
+                            <label for="interval">Interval (milliseconds)</label>
+                            <input type="number" id="interval" min="50" max="60000" step="50" value="1000">
+                        </div>
+
+                        <p class="muted">
+                            For example, 1000 ms means one transmission every second.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Serial Configuration</div>
+
+                        <div class="form-group">
+                            <label for="baud-rate">Baud rate</label>
+                            <select id="baud-rate">
+                                <option>9600</option>
+                                <option>19200</option>
+                                <option>38400</option>
+                                <option>57600</option>
+                                <option selected>115200</option>
+                                <option>230400</option>
+                                <option>460800</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="serial-mode">Transmission mode</label>
+                            <select id="serial-mode">
+                                <option value="periodic">Periodic</option>
+                                <option value="change">On value change</option>
+                                <option value="manual">Manual only</option>
+                            </select>
+                        </div>
+
+                        <p class="muted">
+                            USB serial connection will be implemented in the next development stage.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Controls</div>
+                        <div class="toolbar">
+                            <button class="btn primary" id="start-transmission">Start transmission</button>
+                            <button class="btn" id="stop-transmission">Stop transmission</button>
+                            <button class="btn" id="transmit-now">Transmit now</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MONITOR -->
+                <section class="page" id="page-monitor">
+                    <div class="page-heading">
+                        <h1>Output Monitor</h1>
+                        <p>Inspect the generated data before connecting USB serial.</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="setting-row">
+                            <div>
+                                <div class="card-title">Serial Output Preview</div>
+                                <div class="card-description">
+                                    Generated sensor data
+                                </div>
+                            </div>
+                            <button class="btn small" id="clear-output">Clear</button>
+                        </div>
+
+                        <div class="output" id="output-preview">Waiting for sensor data...</div>
+
+                        <div class="toolbar">
+                            <button class="btn" id="copy-output">Copy latest output</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Simulation Statistics</div>
+
+                        <div class="grid">
+                            <div>
+                                <div class="muted">Active sensors</div>
+                                <strong id="stat-sensors">0</strong>
+                            </div>
+                            <div>
+                                <div class="muted">Generated records</div>
+                                <strong id="stat-records">0</strong>
+                            </div>
+                            <div>
+                                <div class="muted">Last interval</div>
+                                <strong id="stat-interval">1000 ms</strong>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /* =========================================
+           SENSOR DEFINITIONS
+        ========================================= */
+
+        const SENSOR_TYPES = {
+            dht22: {
+                name: "DHT22",
+                icon: "🌡️",
+                description: "Temperature and humidity",
+                fields: {
+                    temperature: { label: "Temperature", min: -40, max: 80, step: 0.1, value: 24.5, unit: "°C" },
+                    humidity: { label: "Humidity", min: 0, max: 100, step: 0.1, value: 62, unit: "%" }
+                }
+            },
+
+            hcsr04: {
+                name: "HC-SR04",
+                icon: "📏",
+                description: "Ultrasonic distance",
+                fields: {
+                    distance: { label: "Distance", min: 2, max: 400, step: 0.1, value: 35.2, unit: "cm" }
+                }
+            },
+
+            ldr: {
+                name: "LDR",
+                icon: "☀️",
+                description: "Light intensity",
+                fields: {
+                    value: { label: "Light level", min: 0, max: 4095, step: 1, value: 720, unit: "ADC" }
+                }
+            },
+
+            bh1750: {
+                name: "BH1750",
+                icon: "💡",
+                description: "Digital light sensor",
+                fields: {
+                    lux: { label: "Illuminance", min: 0, max: 65535, step: 1, value: 450, unit: "lux" }
+                }
+            },
+
+            pir: {
+                name: "PIR",
+                icon: "🚶",
+                description: "Motion detection",
+                fields: {
+                    motion: { label: "Motion detected", type: "boolean", value: true }
+                }
+            },
+
+            laser: {
+                name: "Laser Distance",
+                icon: "🔴",
+                description: "Single-point laser rangefinder",
+                fields: {
+                    distance: { label: "Distance", min: 0, max: 1000, step: 0.1, value: 125, unit: "cm" }
+                }
+            },
+
+            lidar2d: {
+                name: "2D LiDAR",
+                icon: "📡",
+                description: "Angular distance scanner",
+                fields: {
+                    scan: { label: "Distance scan", type: "scan", value: [120, 115, 100, 85, 75, 80, 95, 110, 125] }
+                }
+            },
+
+            button: {
+                name: "Push Button",
+                icon: "🔘",
+                description: "Digital input",
+                fields: {
+                    pressed: { label: "Button pressed", type: "boolean", value: false }
+                }
+            },
+
+            potentiometer: {
+                name: "Potentiometer",
+                icon: "🎚️",
+                description: "Analog input",
+                fields: {
+                    value: { label: "Analog value", min: 0, max: 4095, step: 1, value: 2048, unit: "ADC" }
+                }
+            },
+
+            rotary: {
+                name: "Rotary Encoder",
+                icon: "🔄",
+                description: "Rotational position and direction",
+                fields: {
+                    position: { label: "Position", min: 0, max: 360, step: 1, value: 90, unit: "°" },
+                    direction: { label: "Direction", type: "choice", choices: ["CW", "CCW", "STOP"], value: "STOP" }
+                }
+            },
+
+            joystick: {
+                name: "Joystick",
+                icon: "🕹️",
+                description: "Two-axis analog input",
+                fields: {
+                    x: { label: "X axis", min: 0, max: 4095, step: 1, value: 2048, unit: "" },
+                    y: { label: "Y axis", min: 0, max: 4095, step: 1, value: 2048, unit: "" },
+                    pressed: { label: "Button pressed", type: "boolean", value: false }
+                }
+            },
+
+            mpu6050: {
+                name: "MPU6050",
+                icon: "🧭",
+                description: "Accelerometer and gyroscope",
+                fields: {
+                    ax: { label: "Acceleration X", min: -16, max: 16, step: 0.01, value: 0, unit: "g" },
+                    ay: { label: "Acceleration Y", min: -16, max: 16, step: 0.01, value: 0, unit: "g" },
+                    az: { label: "Acceleration Z", min: -16, max: 16, step: 0.01, value: 1, unit: "g" },
+                    gx: { label: "Gyroscope X", min: -2000, max: 2000, step: 0.1, value: 0, unit: "°/s" },
+                    gy: { label: "Gyroscope Y", min: -2000, max: 2000, step: 0.1, value: 0, unit: "°/s" },
+                    gz: { label: "Gyroscope Z", min: -2000, max: 2000, step: 0.1, value: 0, unit: "°/s" }
+                }
+            }
+        };
+
+
+        /* =========================================
+           APPLICATION STATE
+        ========================================= */
+
+        let sensors = [];
+        let nextSensorId = 1;
+        let simulationTimer = null;
+        let isRunning = false;
+        let recordsGenerated = 0;
+        let latestOutput = "";
+        let previousSnapshot = null;
+
+        const $ = id => document.getElementById(id);
+
+
+        /* =========================================
+           NAVIGATION
+        ========================================= */
+
+        const PAGE_TITLES = {
+            sensors: "Sensor Simulator",
+            simulation: "Simulation",
+            format: "Data Format",
+            transmission: "Transmission",
+            monitor: "Output Monitor"
+        };
+
+        document.querySelectorAll(".nav-item").forEach(item => {
+            item.addEventListener("click", () => {
+                document.querySelectorAll(".nav-item").forEach(nav => nav.classList.remove("active"));
+                document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+
+                item.classList.add("active");
+                $("page-" + item.dataset.page).classList.add("active");
+                $("page-title").textContent = PAGE_TITLES[item.dataset.page];
+            });
+        });
+
+
+        /* =========================================
+           SENSOR LIBRARY
+        ========================================= */
+
+        function renderLibrary() {
+            const library = $("sensor-library");
+
+            library.innerHTML = Object.entries(SENSOR_TYPES).map(([type, sensor]) => `
+        <button class="sensor-option" data-add-sensor="${type}">
+            <div class="sensor-icon">${sensor.icon}</div>
+            <strong>${sensor.name}</strong>
+            <span>${sensor.description}</span>
+        </button>
+    `).join("");
+        }
+
+        $("sensor-library").addEventListener("click", event => {
+            const button = event.target.closest("[data-add-sensor]");
+            if (button) addSensor(button.dataset.addSensor);
+        });
+
+
+        /* =========================================
+           ADD / REMOVE SENSORS
+        ========================================= */
+
+        function addSensor(type) {
+            const definition = SENSOR_TYPES[type];
+            if (!definition) return;
+
+            const count = sensors.filter(sensor => sensor.type === type).length + 1;
+            const id = definition.name.replace(/[^a-zA-Z0-9]/g, "_") + "_" + count;
+
+            const fields = {};
+
+            Object.entries(definition.fields).forEach(([key, config]) => {
+                fields[key] = config.value instanceof Array
+                    ? [...config.value]
+                    : config.value;
+            });
+
+            sensors.push({
+                id,
+                type,
+                enabled: true,
+                fields,
+                phase: Math.random() * Math.PI * 2
+            });
+
+            renderSensors();
+            updateStatistics();
+        }
+
+        function removeSensor(id) {
+            sensors = sensors.filter(sensor => sensor.id !== id);
+            renderSensors();
+            updateStatistics();
+        }
+
+
+        /* =========================================
+           SENSOR RENDERING
+        ========================================= */
+
+        function renderSensors() {
+            const container = $("active-sensors");
+
+            if (!sensors.length) {
+                container.innerHTML = `
+            <div class="empty">
+                No sensors added yet. Select sensors from the library above.
+            </div>`;
+                return;
+            }
+
+            container.innerHTML = sensors.map(sensor => {
+                const definition = SENSOR_TYPES[sensor.type];
+
+                const fields = Object.entries(definition.fields).map(([key, config]) => {
+                    const value = sensor.fields[key];
+
+                    if (config.type === "boolean") {
+                        return `
+                    <div class="field-control">
+                        <label>${config.label}</label>
+                        <input type="checkbox"
+                            data-sensor="${sensor.id}"
+                            data-field="${key}"
+                            ${value ? "checked" : ""}>
+                    </div>`;
+                    }
+
+                    if (config.type === "choice") {
+                        return `
+                    <div class="field-control">
+                        <label>${config.label}</label>
+                        <select data-sensor="${sensor.id}" data-field="${key}">
+                            ${config.choices.map(choice => `
+                                <option value="${choice}" ${value === choice ? "selected" : ""}>
+                                    ${choice}
+                                </option>
+                            `).join("")}
+                        </select>
+                    </div>`;
+                    }
+
+                    if (config.type === "scan") {
+                        return `
+                    <div class="field-control">
+                        <label>${config.label}</label>
+                        <div class="field-value">${value.map(v => v.toFixed(1)).join(" / ")}</div>
+                        <span class="muted">9 readings: -90° to +90°</span>
+                    </div>`;
+                    }
+
+                    return `
+                <div class="field-control">
+                    <label>${config.label}</label>
+                    <div class="field-value" id="value-${sensor.id}-${key}">
+                        ${value}${config.unit}
+                    </div>
+                    <input type="range"
+                        min="${config.min}"
+                        max="${config.max}"
+                        step="${config.step}"
+                        value="${value}"
+                        data-sensor="${sensor.id}"
+                        data-field="${key}">
+                </div>`;
+                }).join("");
+
+                return `
+            <div class="sensor-card">
+                <div class="sensor-header">
+                    <div>
+                        <div class="sensor-name">${definition.icon} ${definition.name}</div>
+                        <div class="sensor-id">${sensor.id}</div>
+                    </div>
+
+                    <div class="sensor-actions">
+                        <button class="btn small"
+                            data-toggle-sensor="${sensor.id}">
+                            ${sensor.enabled ? "Disable" : "Enable"}
+                        </button>
+                        <button class="btn small danger"
+                            data-remove-sensor="${sensor.id}">
+                            Remove
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sensor-fields" style="${sensor.enabled ? "" : "opacity:.4; pointer-events:none;"}">
+                    ${fields}
+                </div>
+            </div>`;
+            }).join("");
+        }
+
+        $("active-sensors").addEventListener("click", event => {
+            const toggle = event.target.closest("[data-toggle-sensor]");
+            const remove = event.target.closest("[data-remove-sensor]");
+
+            if (toggle) {
+                const sensor = sensors.find(s => s.id === toggle.dataset.toggleSensor);
+                if (sensor) sensor.enabled = !sensor.enabled;
+                renderSensors();
+                updateStatistics();
+            }
+
+            if (remove) removeSensor(remove.dataset.removeSensor);
+        });
+
+
+        /* =========================================
+           SENSOR INPUT HANDLING
+        ========================================= */
+
+        $("active-sensors").addEventListener("input", handleSensorInput);
+        $("active-sensors").addEventListener("change", handleSensorInput);
+
+        function handleSensorInput(event) {
+            const control = event.target;
+
+            if (!control.dataset.sensor || !control.dataset.field) return;
+
+            const sensor = sensors.find(s => s.id === control.dataset.sensor);
+            if (!sensor) return;
+
+            const field = control.dataset.field;
+            const definition = SENSOR_TYPES[sensor.type].fields[field];
+
+            if (definition.type === "boolean") {
+                sensor.fields[field] = control.checked;
+            } else if (definition.type === "choice") {
+                sensor.fields[field] = control.value;
+            } else {
+                sensor.fields[field] = Number(control.value);
+
+                const display = $("value-" + sensor.id + "-" + field);
+                if (display) {
+                    display.textContent = sensor.fields[field] + definition.unit;
+                }
+            }
+        }
+
+
+        /* =========================================
+           SIMULATION ENGINE
+        ========================================= */
+
+        function generateSensorValues() {
+            const mode = $("simulation-mode").value;
+
+            sensors.forEach(sensor => {
+                if (!sensor.enabled) return;
+
+                const definition = SENSOR_TYPES[sensor.type];
+
+                Object.entries(definition.fields).forEach(([key, config]) => {
+                    if (mode === "manual") return;
+
+                    if (config.type === "boolean") {
+                        sensor.fields[key] = Math.random() >= 0.5;
+                        return;
+                    }
+
+                    if (config.type === "choice") {
+                        sensor.fields[key] =
+                            config.choices[Math.floor(Math.random() * config.choices.length)];
+                        return;
+                    }
+
+                    if (config.type === "scan") {
+                        sensor.fields[key] = config.value.map((_, index) => {
+                            const base = 100 + Math.sin(index * 0.7 + sensor.phase) * 40;
+                            return Math.max(10, Math.round(base + Math.random() * 12));
+                        });
+                        return;
+                    }
+
+                    const current = Number(sensor.fields[key]);
+
+                    if (mode === "random" || mode === "range") {
+                        sensor.fields[key] =
+                            config.min + Math.random() * (config.max - config.min);
+                    }
+
+                    if (mode === "wave") {
+                        sensor.phase += 0.3;
+
+                        const center = (config.min + config.max) / 2;
+                        const amplitude = (config.max - config.min) * 0.1;
+
+                        sensor.fields[key] =
+                            center + Math.sin(sensor.phase) * amplitude;
+                    }
+
+                    const precision = config.step < 1
+                        ? Math.max(0, String(config.step).split(".")[1]?.length || 0)
+                        : 0;
+
+                    sensor.fields[key] = Number(
+                        Math.max(config.min, Math.min(config.max, sensor.fields[key]))
+                            .toFixed(precision)
+                    );
+                });
+            });
+
+            renderSensors();
+        }
+
+
+        /* =========================================
+           DATA FORMATTING ENGINE
+        ========================================= */
+
+        function getSensorData() {
+            const data = {};
+
+            sensors.filter(sensor => sensor.enabled).forEach(sensor => {
+                data[sensor.id] = { ...sensor.fields };
+            });
+
+            return data;
+        }
+
+        function flattenData(data) {
+            const result = {};
+
+            Object.entries(data).forEach(([sensorId, fields]) => {
+                Object.entries(fields).forEach(([key, value]) => {
+                    result[sensorId + "." + key] = value;
+                });
+            });
+
+            return result;
+        }
+
+        function getRecordSeparator() {
+            const value = $("record-separator").value;
+
+            if (value === "semicolon") return ";";
+            if (value === "pipe") return "|";
+            return "\n";
+        }
+
+        function formatNumber(value) {
+            if (typeof value !== "number") return value;
+
+            if ($("decimal-separator").value === ",") {
+                return String(value).replace(".", ",");
+            }
+
+            return String(value);
+        }
+
+        function formatOutput() {
+            const data = getSensorData();
+            const format = $("output-format").value;
+            const flat = flattenData(data);
+
+            if (!Object.keys(data).length) return "";
+
+            let output = "";
+
+            if (format === "json") {
+                output = JSON.stringify(data);
+            }
+
+            else if (format === "csv") {
+                const entries = Object.entries(flat);
+
+                if ($("include-names").checked) {
+                    output = entries.map(([key, value]) =>
+                        key + $("key-separator").value + formatNumber(value)
+                    ).join($("field-separator").value);
+                } else {
+                    output = entries.map(([, value]) =>
+                        Array.isArray(value) ? value.join(" ") : formatNumber(value)
+                    ).join($("field-separator").value);
+                }
+            }
+
+            else if (format === "keyvalue") {
+                output = Object.entries(flat).map(([key, value]) =>
+                    key + $("key-separator").value +
+                    (Array.isArray(value) ? value.join(" ") : formatNumber(value))
+                ).join($("field-separator").value);
+            }
+
+            else if (format === "custom") {
+                output = $("custom-template").value;
+
+                Object.entries(flat).forEach(([key, value]) => {
+                    const replacement = Array.isArray(value)
+                        ? value.join(",")
+                        : formatNumber(value);
+
+                    output = output.replaceAll(
+                        "{" + key + "}",
+                        replacement
+                    );
+                });
+            }
+
+            if ($("include-timestamp").checked) {
+                const timestamp = Date.now();
+
+                if (format === "json") {
+                    const parsed = JSON.parse(output);
+                    parsed.timestamp = timestamp;
+                    output = JSON.stringify(parsed);
+                } else {
+                    output = "timestamp=" + timestamp +
+                        $("field-separator").value + output;
+                }
+            }
+
+            return output;
+        }
+
+
+        /* =========================================
+           OUTPUT MONITOR
+        ========================================= */
+
+        function transmit() {
+            const enabled = sensors.filter(sensor => sensor.enabled);
+
+            if (!enabled.length) {
+                setOutput("No enabled sensors. Add or enable a sensor first.");
+                return;
+            }
+
+            const output = formatOutput();
+
+            if (!output) return;
+
+            latestOutput = output + getRecordSeparator();
+            recordsGenerated++;
+
+            const preview = $("output-preview");
+            const line = document.createElement("div");
+
+            line.textContent =
+                "[" + new Date().toLocaleTimeString() + "] " + latestOutput;
+
+            preview.appendChild(line);
+
+            while (preview.children.length > 100) {
+                preview.removeChild(preview.firstChild);
+            }
+
+            $("stat-records").textContent = recordsGenerated;
+            updateStatistics();
+        }
+
+        function setOutput(message) {
+            $("output-preview").textContent = message;
+        }
+
+
+        /* =========================================
+           SIMULATION AND TRANSMISSION CONTROL
+        ========================================= */
+
+        function stopSimulation() {
+            if (simulationTimer !== null) {
+                clearInterval(simulationTimer);
+                simulationTimer = null;
+            }
+
+            isRunning = false;
+
+            $("status-dot").classList.remove("running");
+            $("status-text").textContent = "Simulation stopped";
+        }
+
+        function startSimulation() {
+            stopSimulation();
+
+            const interval = Math.max(50, Number($("interval").value) || 1000);
+
+            isRunning = true;
+
+            $("status-dot").classList.add("running");
+            $("status-text").textContent = "Simulation running";
+
+            function cycle() {
+                generateSensorValues();
+
+                const mode = $("serial-mode").value;
+
+                if (mode === "periodic") {
+                    transmit();
+                } else if (mode === "change") {
+                    const snapshot = JSON.stringify(getSensorData());
+
+                    if (snapshot !== previousSnapshot) {
+                        previousSnapshot = snapshot;
+                        transmit();
+                    }
+                }
+            }
+
+            cycle();
+
+            if ($("serial-mode").value !== "manual") {
+                simulationTimer = setInterval(cycle, interval);
+            }
+        }
+
+        $("start-simulation").addEventListener("click", startSimulation);
+        $("stop-simulation").addEventListener("click", stopSimulation);
+
+        $("single-cycle").addEventListener("click", () => {
+            generateSensorValues();
+            transmit();
+        });
+
+        $("start-transmission").addEventListener("click", startSimulation);
+        $("stop-transmission").addEventListener("click", stopSimulation);
+        $("transmit-now").addEventListener("click", transmit);
+
+
+        /* =========================================
+           STATISTICS AND UTILITIES
+        ========================================= */
+
+        function updateStatistics() {
+            const active = sensors.filter(sensor => sensor.enabled).length;
+
+            $("stat-sensors").textContent = active;
+            $("stat-interval").textContent =
+                Math.max(50, Number($("interval").value) || 1000) + " ms";
+        }
+
+        $("interval").addEventListener("change", () => {
+            updateStatistics();
+
+            if (isRunning) startSimulation();
+        });
+
+        $("output-format").addEventListener("change", () => {
+            $("separator-settings").style.display =
+                $("output-format").value === "json" ? "none" : "block";
+        });
+
+        $("clear-output").addEventListener("click", () => {
+            setOutput("Output cleared.");
+        });
+
+        $("copy-output").addEventListener("click", async () => {
+            if (!latestOutput) return;
+
+            try {
+                await navigator.clipboard.writeText(latestOutput);
+                $("copy-output").textContent = "Copied!";
+                setTimeout(() => $("copy-output").textContent = "Copy latest output", 1200);
+            } catch (error) {
+                $("copy-output").textContent = "Copy unavailable";
+            }
+        });
+
+
+        /* =========================================
+           INITIALIZATION
+        ========================================= */
+
+        renderLibrary();
+        renderSensors();
+        updateStatistics();
+    </script>
+
+</body>
+
+</html>
